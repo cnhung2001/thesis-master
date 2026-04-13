@@ -1,0 +1,5 @@
+torch==1.8.0
+transformers==2.8.0
+scikit-learn==0.20.2
+tqdm
+numpy

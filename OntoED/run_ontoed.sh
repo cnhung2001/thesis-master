@@ -1,18 +1,18 @@
-python3 run_ontoed.py \
+python run_ontoed.py \
     --data_dir ../OntoEvent \
-    -model_type bert \
+    --model_type bert \
     --model_name_or_path bert-base-uncased \
     --task_name ontoevent \
     --output_dir ./history_model \
     --max_seq_length 128 \
     --do_lower_case \
-    --per_gpu_train_batch_size 42 \
-    --per_gpu_eval_batch_size 42 \
-    --gradient_accumulation_steps 3 \
+    --per_gpu_train_batch_size 16 \
+    --per_gpu_eval_batch_size 16 \
+    --gradient_accumulation_steps 8 \
     --learning_rate 5e-5 \
     --num_train_epochs 5 \
     --save_steps 500 \
-    --logging_steps 500 \
+    --logging_steps 100 \
     --seed 42 \
     --do_train \
     --do_eval \

@@ -2,3 +2,19 @@
 *DS_Store
 *vscode
 *log
+.env
+cache/
+data/processed/
+data/prototypes.pt
+results/
+
+# Large model/cache files
+OntoED/bert-base-uncased/
+OntoED/history_model/
+OntoEvent/Cached_*
+
+# Data
+data/
+
+# Claude Code session
+.claude/

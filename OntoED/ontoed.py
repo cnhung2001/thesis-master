@@ -167,16 +167,19 @@ class Proto(nn.Module):
         
     def forward(self, instance_embedding, relation_embedding, rel_label_ids, labels):
         proto_embedding = self.get_proto_embedding()
-        logits_ol, labels_ol, proto_embedding = self.onto_learn(proto_embedding, relation_embedding, rel_label_ids, labels)
-        
+        if labels is not None:
+            logits_ol, labels_ol, proto_embedding = self.onto_learn(proto_embedding, relation_embedding, rel_label_ids, labels)
+        else:
+            logits_ol, labels_ol = None, None
+
         if labels_ol is not None:
             loss_fct = CrossEntropyLoss()
             loss_ol = loss_fct(logits_ol, labels_ol)
         else:
             loss_ol = 0
-        
+
         logits = -self.__batch_dist__(proto_embedding, instance_embedding)
-        
+
         return logits, loss_ol, proto_embedding
 
 

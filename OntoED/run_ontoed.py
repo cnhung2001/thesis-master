@@ -49,9 +49,7 @@ from ontoed import OntoED
 
 logger = logging.getLogger(__name__)
 
-ALL_MODELS = sum(
-    (tuple(conf.pretrained_config_archive_map.keys()) for conf in (BertConfig, XLNetConfig, RobertaConfig)), ()
-)
+ALL_MODELS = ["bert-base-uncased", "bert-large-uncased", "roberta-base", "roberta-large"]
 
 MODEL_CLASSES = {
     "bert": (BertConfig, OntoED, BertTokenizer),
