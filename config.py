@@ -19,7 +19,12 @@ TRIPLES_PATH     = os.path.join(ONTOLOGY_DIR, "triples.json")
 DEFINITIONS_PATH = os.path.join(ONTOLOGY_DIR, "event_definitions.json")
 PROTOTYPES_PATH  = os.path.join(DATA_DIR, "prototypes.pt")
 
-VERBALIZE_CACHE  = os.path.join(CACHE_DIR, "verbalized.json")
+VERBALIZE_CACHE     = os.path.join(CACHE_DIR, "verbalized.json")
+VERBALIZE_CACHE_VI  = os.path.join(CACHE_DIR, "verbalized_vi.json")
+
+# Vietnamese cross-lingual
+VI_DEFINITIONS_PATH = os.path.join(ONTOLOGY_DIR, "event_definitions_vi.json")
+VI_TEST_PATH        = os.path.join(PROCESSED_DIR, "test_vi.json")
 
 # Model — fine-tuned BERT from OntoED training
 ENCODER_MODEL    = os.path.join(BASE_DIR, "OntoED", "history_model")

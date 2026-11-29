@@ -28,9 +28,17 @@ class TemplateVerbalizer:
         "COSUPER":  "{head} and {tail} are similar types of events.",
     }
 
+    def __init__(self, lang: str = "en"):
+        self.lang = lang
+        if lang == "vi":
+            from src.vi_templates import TEMPLATES_VI
+            self._templates = TEMPLATES_VI
+        else:
+            self._templates = self.TEMPLATES
+
     def verbalize(self, head: str, relation: str, tail: str,
                   sentence: str = None) -> str:
-        template = self.TEMPLATES.get(relation, "{head} relates to {tail}.")
+        template = self._templates.get(relation, "{head} relates to {tail}.")
         return template.format(head=head, tail=tail)
 
 
@@ -238,7 +246,8 @@ class OpenAIVerbalizer:
         "Output only the sentence, nothing else."
     )
 
-    def __init__(self, model_name: str = "gpt-4o-mini", api_key: str = None):
+    def __init__(self, model_name: str = "gpt-4o-mini", api_key: str = None,
+                 lang: str = "en"):
         try:
             from dotenv import load_dotenv
             load_dotenv()
@@ -255,12 +264,20 @@ class OpenAIVerbalizer:
         self._last_call = 0.0
         self._min_interval = 2.0   # verbalize outputs are short (15-25 words) → faster throughput
         self._time = _time
+        self.lang = lang
+        if lang == "vi":
+            from src.vi_templates import VERBALIZER_PROMPT_VI, RELATION_MEANINGS_VI
+            self._prompt_template = VERBALIZER_PROMPT_VI
+            self._relation_meanings = RELATION_MEANINGS_VI
+        else:
+            self._prompt_template = self.PROMPT_TEMPLATE
+            self._relation_meanings = self.RELATION_MEANINGS
 
     def verbalize(self, head: str, relation: str, tail: str, sentence: str) -> str:
         # Sanitize to prevent JSON payload issues with special characters
         sentence = sentence.replace('"', "'").replace('\n', ' ').replace('\r', ' ').replace('\\', ' ')
-        meaning = self.RELATION_MEANINGS.get(relation, "related to")
-        prompt = self.PROMPT_TEMPLATE.format(
+        meaning = self._relation_meanings.get(relation, "related to")
+        prompt = self._prompt_template.format(
             sentence=sentence, head=head, relation=relation,
             tail=tail, meaning=meaning,
         )

@@ -342,7 +342,8 @@ class OpenAIListwiseScorer:
         "Output ONLY the exact event type name (either \"{type_a}\" or \"{type_b}\"), nothing else."
     )
 
-    def __init__(self, model_name: str = "gpt-5-nano", api_key: str = None):
+    def __init__(self, model_name: str = "gpt-5-nano", api_key: str = None,
+                 lang: str = "en"):
         import os
         try:
             from dotenv import load_dotenv
@@ -358,6 +359,13 @@ class OpenAIListwiseScorer:
         self.model_name = model_name
         self._last_call = 0.0
         self._min_interval = 1.0   # gpt-4o-mini supports higher RPM
+        self.lang = lang
+        if lang == "vi":
+            from src.vi_templates import PROMPT_CONTRASTIVE_VI, PROMPT_STANDARD_VI
+            self._prompt_contrastive = PROMPT_CONTRASTIVE_VI
+            self._prompt_standard_vi = PROMPT_STANDARD_VI
+        else:
+            self._prompt_contrastive = self.PROMPT_CONTRASTIVE
 
     def rank(self, sentence: str, trigger: str,
              candidates: list, definitions: dict,
@@ -390,7 +398,7 @@ class OpenAIListwiseScorer:
             verbs_b = verbalized_per_candidate.get(type_b, [])
             know_a = "; ".join(verbs_a) if verbs_a else "no additional context"
             know_b = "; ".join(verbs_b) if verbs_b else "no additional context"
-            prompt = self.PROMPT_CONTRASTIVE.format(
+            prompt = self._prompt_contrastive.format(
                 sentence=sentence_clean,
                 trigger=trigger,
                 parent=parent,
@@ -411,15 +419,21 @@ class OpenAIListwiseScorer:
                     f"   Knowledge: {knowledge}"
                 )
             candidates_block = "\n".join(lines)
-            prompt = (
-                'Sentence: "{sentence}"\nTrigger word: "{trigger}"\n\n'
-                "Candidate event types (rank 1 = top BERT prediction):\n{candidates_block}\n\n"
-                "Step 1 — What does \"{trigger}\" literally mean here?\n"
-                "Step 2 — BERT is correct ~88% of the time. Only override rank-1 if clearly wrong.\n"
-                "Output ONLY the exact event type name from the list above, nothing else."
-            ).format(
-                sentence=sentence_clean, trigger=trigger, candidates_block=candidates_block
-            )
+            if self.lang == "vi":
+                prompt = self._prompt_standard_vi.format(
+                    sentence=sentence_clean, trigger=trigger,
+                    candidates_block=candidates_block
+                )
+            else:
+                prompt = (
+                    'Sentence: "{sentence}"\nTrigger word: "{trigger}"\n\n'
+                    "Candidate event types (rank 1 = top BERT prediction):\n{candidates_block}\n\n"
+                    "Step 1 — What does \"{trigger}\" literally mean here?\n"
+                    "Step 2 — BERT is correct ~88% of the time. Only override rank-1 if clearly wrong.\n"
+                    "Output ONLY the exact event type name from the list above, nothing else."
+                ).format(
+                    sentence=sentence_clean, trigger=trigger, candidates_block=candidates_block
+                )
 
         # Throttle to avoid rate limits
         elapsed = time.time() - self._last_call

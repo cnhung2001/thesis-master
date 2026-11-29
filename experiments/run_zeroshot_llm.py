@@ -118,6 +118,7 @@ def run():
             candidates=unseen_list,
             definitions=builder.definitions,
             verbalized_per_candidate=verbalized,
+            gap=999,  # force standard ranking mode (all candidates, not just top-2)
         )
         pred_llm = max(scores, key=scores.get) if scores else unseen_list[0]
 

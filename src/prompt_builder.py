@@ -18,12 +18,19 @@ class PromptBuilder:
         "Output ONLY a score 0.0-1.0."
     )
 
-    def __init__(self, definitions: dict):
+    def __init__(self, definitions: dict, lang: str = "en"):
         """
         Args:
             definitions: mapping from event_type string → short definition string
+            lang: "en" or "vi"
         """
         self.definitions = definitions
+        self.lang = lang
+        if lang == "vi":
+            from src.vi_templates import PROMPT_BUILDER_TEMPLATE_VI
+            self._template = PROMPT_BUILDER_TEMPLATE_VI
+        else:
+            self._template = self.TEMPLATE
 
     def build(self, sentence: str, trigger: str, event_type: str,
               verbalized_triples: list) -> str:
@@ -35,7 +42,7 @@ class PromptBuilder:
         else:
             knowledge = "- No additional knowledge available."
 
-        return self.TEMPLATE.format(
+        return self._template.format(
             sentence=sentence,
             trigger=trigger,
             event_type=event_type,
@@ -44,7 +51,7 @@ class PromptBuilder:
         )
 
     @classmethod
-    def from_file(cls, definitions_path: str):
+    def from_file(cls, definitions_path: str, lang: str = "en"):
         with open(definitions_path, encoding="utf-8") as f:
             definitions = json.load(f)
-        return cls(definitions)
+        return cls(definitions, lang=lang)
